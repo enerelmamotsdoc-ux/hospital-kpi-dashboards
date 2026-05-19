@@ -1,0 +1,2506 @@
+<!doctype html>
+<html lang="mn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital KPI Dashboard</title>
+    <style>
+:root {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --surface: #ffffff;
+  --ink: #172033;
+  --muted: #68758d;
+  --line: #dde4ef;
+  --blue: #2f80ed;
+  --green: #1e9f76;
+  --amber: #cf7b14;
+  --red: #d94b45;
+  --sidebar: #101828;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.hospital-header {
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  box-shadow: 0 14px 32px rgba(23, 32, 51, 0.06);
+}
+
+.hospital-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hospital-brand img {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.hospital-brand h1 {
+  margin: 0;
+  font-size: clamp(28px, 4vw, 44px);
+}
+
+.refresh-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  border-radius: 999px;
+  padding: 0 14px;
+  background: #e8f7f1;
+  color: var(--green);
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.dashboard {
+  padding: 28px;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  gap: 20px;
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  margin: 0 0 6px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(26px, 4vw, 42px);
+  line-height: 1.05;
+  letter-spacing: 0;
+}
+
+h2 {
+  margin-bottom: 4px;
+  font-size: 18px;
+  letter-spacing: 0;
+}
+
+.topbar h2 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.panel-head p {
+  margin-bottom: 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  max-width: 760px;
+}
+
+.chip {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  border-radius: 6px;
+  min-height: 34px;
+  padding: 0 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.chip.active {
+  color: #ffffff;
+  background: var(--blue);
+}
+
+.quarter-chip {
+  color: #214469;
+  background: #edf5ff;
+}
+
+.process-map {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) 46px minmax(160px, 1fr) 46px minmax(160px, 1fr) 46px minmax(160px, 1fr);
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.process-node {
+  min-height: 118px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 14px 32px rgba(23, 32, 51, 0.06);
+  padding: 16px;
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+
+.process-node::after {
+  content: "";
+  position: absolute;
+  inset: auto -20px -42px auto;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(47, 128, 237, 0.1);
+}
+
+.process-node span {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: #edf5ff;
+  color: var(--blue);
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 12px;
+}
+
+.process-node strong {
+  font-size: 17px;
+}
+
+.process-node small {
+  max-width: 140px;
+  line-height: 1.35;
+}
+
+.process-node b {
+  font-size: 42px;
+  line-height: 1;
+}
+
+.process-node small {
+  color: var(--muted);
+  font-weight: 800;
+}
+
+.quality-node::after {
+  background: rgba(30, 159, 118, 0.12);
+}
+
+.flow-line {
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--blue), var(--green));
+  position: relative;
+}
+
+.flow-line::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  border-top: 4px solid var(--green);
+  border-right: 4px solid var(--green);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.general-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(340px, 0.65fr);
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.overview-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 14px 32px rgba(23, 32, 51, 0.06);
+  padding: 18px;
+}
+
+.panel-head.compact {
+  margin-bottom: 12px;
+}
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.overview-stat,
+.formula-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 12px;
+  display: grid;
+  gap: 6px;
+  min-height: 96px;
+}
+
+.overview-stat span,
+.formula-card span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.overview-stat strong,
+.formula-card strong {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.overview-stat small,
+.formula-card small {
+  color: var(--muted);
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.formula-grid {
+  display: grid;
+  gap: 10px;
+}
+
+.formula-card {
+  background: #f2f7ff;
+  border-color: #cfe0fb;
+}
+
+.formula-card code {
+  white-space: normal;
+  color: #214469;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(160px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.kpi-card,
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 14px 32px rgba(23, 32, 51, 0.06);
+}
+
+.kpi-card {
+  padding: 18px;
+  min-height: 132px;
+  display: grid;
+  align-content: space-between;
+}
+
+.kpi-label {
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kpi-card strong {
+  display: block;
+  font-size: 32px;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.kpi-card small {
+  font-weight: 700;
+}
+
+.up {
+  color: var(--green);
+}
+
+.down {
+  color: var(--blue);
+}
+
+.warn {
+  color: var(--amber);
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(280px, 0.75fr);
+  gap: 14px;
+}
+
+.quality-explorer {
+  grid-column: 1 / -1;
+}
+
+.panel {
+  padding: 18px;
+  min-width: 0;
+}
+
+.chart-panel {
+  min-height: 360px;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.status-dot {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #e8f7f1;
+}
+
+.line-chart {
+  width: 100%;
+  aspect-ratio: 2.45 / 1;
+  min-height: 220px;
+}
+
+.line-chart svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.grid-lines line {
+  stroke: #e5ebf4;
+  stroke-width: 1;
+}
+
+.area {
+  fill: url(#fill-blue);
+}
+
+.line {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.admissions {
+  stroke: var(--blue);
+}
+
+.discharge {
+  stroke: var(--green);
+}
+
+.legend {
+  display: flex;
+  gap: 18px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.legend i {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+}
+
+.legend .blue {
+  background: var(--blue);
+}
+
+.legend .green {
+  background: var(--green);
+}
+
+.department-list {
+  display: grid;
+  gap: 16px;
+}
+
+.dept-group {
+  display: grid;
+  gap: 10px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+
+.dept-group:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.dept-group-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.dept-group-title span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.dept-row {
+  display: grid;
+  gap: 8px;
+}
+
+.dept-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.bar {
+  height: 10px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: #edf1f7;
+}
+
+.bar span {
+  display: block;
+  height: 100%;
+  width: calc(var(--value) * 1%);
+  border-radius: inherit;
+  background: var(--bar-color);
+}
+
+.quality-grid {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 18px;
+  align-items: center;
+}
+
+.gauge {
+  width: 140px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at center, #fff 0 58%, transparent 59%),
+    conic-gradient(var(--green) calc(var(--score) * 1%), #e8edf5 0);
+}
+
+.gauge span {
+  font-size: 28px;
+  font-weight: 900;
+}
+
+.metric-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.metric-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+}
+
+.metric-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.metric-list span {
+  color: var(--muted);
+}
+
+.metric-list small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.satisfaction-quality {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.satisfaction-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.satisfaction-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.satisfaction-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #f8fafc;
+  padding: 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.satisfaction-card strong {
+  font-size: 14px;
+}
+
+.satisfaction-card b {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.satisfaction-card small {
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.alerts {
+  display: grid;
+  gap: 12px;
+}
+
+.alert {
+  border-left: 4px solid;
+  border-radius: 8px;
+  padding: 13px 14px;
+  background: #f8fafc;
+  display: grid;
+  gap: 4px;
+}
+
+.alert strong {
+  font-size: 14px;
+}
+
+.alert span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.alert.high {
+  border-color: var(--red);
+}
+
+.alert.medium {
+  border-color: var(--amber);
+}
+
+.alert.low {
+  border-color: var(--green);
+}
+
+.select-wrap {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  min-width: 220px;
+}
+
+.select-wrap select {
+  min-height: 38px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--ink);
+  padding: 0 12px;
+  font: inherit;
+  font-weight: 800;
+}
+
+.summary-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(140px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.summary-item {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: #f8fafc;
+  display: grid;
+  gap: 6px;
+}
+
+.summary-item span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.summary-item strong {
+  font-size: 24px;
+  line-height: 1;
+}
+
+.conclusion {
+  border-left: 4px solid var(--blue);
+  border-radius: 8px;
+  background: #f2f7ff;
+  color: #214469;
+  padding: 13px 14px;
+  margin-bottom: 16px;
+  line-height: 1.45;
+  font-weight: 700;
+}
+
+.quality-detail-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 14px;
+}
+
+.quality-detail-grid h3 {
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+
+.section-list,
+.criteria-list {
+  display: grid;
+  gap: 10px;
+}
+
+.section-item,
+.criteria-item {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  background: #ffffff;
+}
+
+.section-item {
+  display: grid;
+  gap: 8px;
+}
+
+.section-item header,
+.criteria-item header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.section-item strong,
+.criteria-item strong {
+  font-size: 14px;
+}
+
+.pill {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 4px 8px;
+  background: #e8f7f1;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.pill.warn {
+  background: #fff5e8;
+  color: var(--amber);
+}
+
+.pill.risk {
+  background: #fdecec;
+  color: var(--red);
+}
+
+.criteria-item {
+  display: grid;
+  gap: 8px;
+}
+
+.criteria-item small {
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.criteria-section {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.criteria-section summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 12px 14px;
+  cursor: pointer;
+  color: var(--ink);
+  font-weight: 900;
+  background: #f8fafc;
+}
+
+.criteria-section summary::marker {
+  color: var(--blue);
+}
+
+.criteria-section summary small {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.criteria-section[open] summary {
+  border-bottom: 1px solid var(--line);
+  background: #edf5ff;
+  color: #214469;
+}
+
+.criteria-section .editable-table-wrap {
+  border: 0;
+  border-radius: 0;
+}
+
+.criteria-values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.criteria-values span {
+  border-radius: 6px;
+  background: #edf1f7;
+  color: #41516a;
+  padding: 4px 7px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.editable-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+.editable-table {
+  width: 100%;
+  min-width: 720px;
+  border-collapse: collapse;
+  background: #ffffff;
+}
+
+.editable-table th,
+.editable-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+  text-align: left;
+  vertical-align: top;
+  font-size: 13px;
+}
+
+.editable-table th {
+  background: #f8fafc;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.editable-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.editable-table input {
+  width: 86px;
+  min-height: 34px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0 8px;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 800;
+  background: #ffffff;
+}
+
+.editable-table input:focus {
+  outline: 2px solid rgba(47, 128, 237, 0.22);
+  border-color: var(--blue);
+}
+
+.excluded-cell {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.edit-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 8px 0 0;
+}
+
+.edit-details {
+  margin-top: 14px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.edit-details summary {
+  cursor: pointer;
+  color: var(--blue);
+  font-weight: 900;
+}
+
+.merged-chart-block {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.criteria-graph-block {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+
+.merged-chart-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.merged-chart-card,
+.merged-empty {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  padding: 13px;
+}
+
+.merged-chart-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.merged-chart-card header strong,
+.merged-empty strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.merged-chart-card header small,
+.merged-empty small {
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.merged-bars {
+  display: grid;
+  gap: 10px;
+}
+
+.merged-row {
+  display: grid;
+  gap: 6px;
+}
+
+.merged-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.merged-meta strong {
+  color: var(--ink);
+}
+
+.criteria-graph-list {
+  display: grid;
+  gap: 14px;
+}
+
+.criteria-graph-section {
+  display: grid;
+  gap: 10px;
+}
+
+.criteria-graph-section > header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+}
+
+.criteria-graph-section h4 {
+  margin: 0;
+  font-size: 14px;
+}
+
+.criteria-graph-section > header span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.criteria-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+}
+
+.criteria-month-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+}
+
+.criteria-month-table th,
+.criteria-month-table td {
+  border-bottom: 1px solid var(--line);
+  padding: 10px;
+  text-align: left;
+  vertical-align: top;
+  font-size: 12px;
+}
+
+.criteria-month-table th {
+  background: #f8fafc;
+  color: var(--muted);
+  font-weight: 900;
+}
+
+.criteria-month-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.criteria-month-table td:first-child {
+  min-width: 105px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.criteria-month-table td:nth-child(2) {
+  min-width: 260px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.table-cell-bar {
+  display: grid;
+  gap: 5px;
+  min-width: 78px;
+}
+
+.table-cell-bar strong {
+  color: var(--ink);
+  font-size: 12px;
+}
+
+.empty-month-cell {
+  color: var(--muted);
+  font-weight: 800;
+  text-align: center;
+}
+
+@media (max-width: 1050px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(160px, 1fr));
+  }
+
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .summary-strip,
+  .quality-detail-grid,
+  .general-overview {
+    grid-template-columns: 1fr;
+  }
+
+  .process-map {
+    grid-template-columns: 1fr;
+  }
+
+  .merged-chart-list {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-grid {
+    grid-template-columns: repeat(2, minmax(120px, 1fr));
+  }
+
+  .satisfaction-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .flow-line {
+    width: 4px;
+    height: 28px;
+    justify-self: center;
+  }
+
+  .flow-line::after {
+    right: auto;
+    top: auto;
+    bottom: -3px;
+    left: 50%;
+    transform: translateX(-50%) rotate(135deg);
+  }
+}
+
+@media (max-width: 680px) {
+  .dashboard {
+    padding: 18px;
+  }
+
+  .topbar,
+  .panel-head,
+  .quality-grid,
+  .hospital-header {
+    display: grid;
+  }
+
+  .filters {
+    width: 100%;
+  }
+
+  .chip {
+    flex: 1;
+  }
+
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .hospital-brand {
+    align-items: flex-start;
+  }
+}
+
+</style>
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="hospital-header">
+        <div class="hospital-brand">
+          <img src="mamoc-logo.jpg" alt="Энэрэл МАМОЦ эмнэлгийн лого" />
+          <div>
+            <p class="eyebrow">2026 оны тусламж үйлчилгээний чанарын KPI</p>
+            <h1>Энэрэл МАМОЦ эмнэлэг</h1>
+          </div>
+        </div>
+        <div>
+          <span class="refresh-pill" data-refresh-status>Excel өөрчлөлт хүлээж байна</span>
+        </div>
+      </header>
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Desktop / 2026 он / Чанар: тусламж үйлчилгээний чанарын шалгуур</p>
+          <h2>Үйл явцын график хяналтын самбар</h2>
+        </div>
+        <div class="filters" aria-label="Dashboard filters">
+          <button class="chip active" data-range="m1">1 сар</button>
+          <button class="chip" data-range="m2">2 сар</button>
+          <button class="chip" data-range="m3">3 сар</button>
+          <button class="chip quarter-chip" data-range="q1">I улирал</button>
+          <button class="chip" data-range="m4">4 сар</button>
+          <button class="chip" data-range="m5">5 сар</button>
+          <button class="chip" data-range="m6">6 сар</button>
+          <button class="chip quarter-chip" data-range="q2">II улирал</button>
+          <button class="chip" data-range="m7">7 сар</button>
+          <button class="chip" data-range="m8">8 сар</button>
+          <button class="chip" data-range="m9">9 сар</button>
+          <button class="chip quarter-chip" data-range="q3">III улирал</button>
+          <button class="chip" data-range="m10">10 сар</button>
+          <button class="chip" data-range="m11">11 сар</button>
+          <button class="chip" data-range="m12">12 сар</button>
+          <button class="chip quarter-chip" data-range="q4">IV улирал</button>
+          <button class="chip quarter-chip" data-range="allq">Нийт улирал</button>
+        </div>
+      </header>
+
+      <section class="general-overview" aria-label="General quality indicators">
+        <article class="overview-panel patient-overview">
+          <div class="panel-head compact">
+            <div>
+              <h2>Ерөнхий үзүүлэлт</h2>
+              <p>Анх/давтан, эр/эм, амбулатори, хэвтэн, хот/хөдөө</p>
+            </div>
+          </div>
+          <div class="overview-grid" id="generalStats"></div>
+        </article>
+        <article class="overview-panel formula-overview">
+          <div class="panel-head compact">
+            <div>
+              <h2>ОФА ба орны ашиглалт</h2>
+              <p>Томьёотой үзүүлэлтүүд</p>
+            </div>
+          </div>
+          <div class="formula-grid" id="formulaStats"></div>
+        </article>
+      </section>
+
+      <section class="kpi-grid" aria-label="Key performance indicators">
+        <article class="kpi-card">
+          <span class="kpi-label">Нийт бүртгэл</span>
+          <strong data-kpi="patients">323</strong>
+          <small class="up" data-kpi-note="patients">1-4 сарын нийт</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Хэвтэн бүртгэл</span>
+          <strong data-kpi="beds">27</strong>
+          <small class="warn" data-kpi-note="beds">Хэвтэн нийт</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Амбулатори</span>
+          <strong data-kpi="wait">286</strong>
+          <small class="down" data-kpi-note="wait">Амбулаторийн үзлэг</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Ор хоног</span>
+          <strong data-kpi="satisfaction">175</strong>
+          <small class="up" data-kpi-note="satisfaction">Хэвтэн эмчилгээ</small>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h2>2026 оны үйлчилгээний урсгал</h2>
+              <p>Хэвтэн, өдрийн эмчилгээ, амбулаторийн чанарын үзүүлэлт</p>
+            </div>
+            <span class="status-dot">Live</span>
+          </div>
+          <div class="line-chart" aria-label="Patient flow chart">
+            <svg viewBox="0 0 720 260" role="img">
+              <defs>
+                <linearGradient id="fill-blue" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#2f80ed" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#2f80ed" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <g class="grid-lines">
+                <line x1="40" x2="700" y1="48" y2="48" />
+                <line x1="40" x2="700" y1="100" y2="100" />
+                <line x1="40" x2="700" y1="152" y2="152" />
+                <line x1="40" x2="700" y1="204" y2="204" />
+              </g>
+              <path class="area" d="M40 188 C100 156 124 160 170 134 C224 104 248 128 300 94 C354 62 392 88 440 78 C504 64 524 110 580 96 C628 84 656 54 700 42 L700 228 L40 228 Z" />
+              <path class="line admissions" d="M40 188 C100 156 124 160 170 134 C224 104 248 128 300 94 C354 62 392 88 440 78 C504 64 524 110 580 96 C628 84 656 54 700 42" />
+              <path class="line discharge" d="M40 202 C96 188 132 196 178 168 C230 138 260 150 308 128 C360 104 396 116 448 106 C502 98 536 130 586 122 C636 116 662 92 700 82" />
+            </svg>
+          </div>
+          <div class="legend">
+            <span><i class="blue"></i>Хүлээн авалт</span>
+            <span><i class="green"></i>Гарсан өвчтөн</span>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Эмнэлгийн хэсгүүд</h2>
+              <p>Хэвтэн, өдрийн эмчилгээ, амбулаторийн ачаалал</p>
+            </div>
+          </div>
+          <div class="department-list" id="departmentList"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>2026 оны чанарын шалгуур</h2>
+              <p>Desktop дээрх Excel хүснэгтээс нэгтгэсэн үзүүлэлт</p>
+            </div>
+          </div>
+          <div class="quality-grid">
+            <div class="gauge" style="--score: 86">
+              <span>86%</span>
+            </div>
+            <ul class="metric-list" id="qualityList"></ul>
+          </div>
+          <div class="satisfaction-quality" id="satisfactionQuality"></div>
+        </article>
+
+        <article class="panel quality-explorer">
+          <div class="criteria-graph-block">
+            <div class="panel-head compact">
+              <div>
+                <h3>Өвөрмөц шалгуур үзүүлэлт</h3>
+                <p>Хүснэгтэд тоо эсвэл хувь орсон утгуудыг сар сараар нь харуулна</p>
+              </div>
+            </div>
+            <div class="criteria-graph-list" id="criteriaGraphList"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Яаралтай анхаарах</h2>
+              <p>Өндөр нөлөөтэй үйл ажиллагааны эрсдэл</p>
+            </div>
+          </div>
+          <div class="alerts">
+            <div class="alert high">
+              <strong>Өгөгдлийн хамрах хүрээ</strong>
+              <span>2026 оны 1-4 сарын бөглөгдсөн үзүүлэлтээр нэгтгэв</span>
+            </div>
+            <div class="alert medium">
+              <strong>Чанарын sheet-үүд</strong>
+              <span>Мэдрэл, Уламжлал, Дотор, Эмэгтэйчүүд, Лаборатори, Багажийн шинжилгээ болон дэмжих албад</span>
+            </div>
+            <div class="alert low">
+              <strong>4 сараас хойших тохиргоо</strong>
+              <span>Мэдрэл, Уламжлалын чанарын шалгуур 4 сараас эхлэн дүгнэлтэд орохгүй</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script>
+window.qualityDataset = [{"department":"Мэдрэл","criteria":[{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Өвчний түүхийн стандарт бичилтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Анхан шатны маягтын хөтлөлтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Батлагдсан стандарт, удирдамжийн мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Түгээмэл үйлдлийн стандарт мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Амбулаторийн үзлэг тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Хэвтэн эмчлүүлэгчийн  тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Онош зөрсөн, хүндэрсэн тохиолдолын тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Нас баралтын тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Кейс хэлэлцүүлэгт оролцсон идэвхийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Ижил мэргэжилтний үнэлгээ хийсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Гар угаах мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"ХСХ мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Тохиолдол, эрсдэл мэдээлсэн байдал","months":{"1":"-","2":"-","3":"-"}},{"section":"Сургалт, судалгаа","name":"Байгууллагаас зохион байгуулсан сургалтанд хамрагдсан хувь","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Ажилчдад орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Иргэд болон хэвтэн эмчлүүлэгчдэд орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - ЭМБ олгоход зориулж хийсэн гарын авлага, үзүүлэн мэдээллийн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Судалгаа шинжилгээний ажил хийсэн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Up-to-date программын ашиглалт","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Үйлчлүүлэгчээс ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Хамт олноос ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Сэтгэл ханамжийн судалгааны дүн","months":{}}]},{"department":"Уламжлал","criteria":[{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Өвчний түүхийн стандарт бичилтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Анхан шатны маягтын хөтлөлтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Батлагдсан стандарт, удирдамжийн мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Түгээмэл үйлдлийн стандарт мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Амбулаторийн үзлэг тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Хэвтэн эмчлүүлэгчийн  тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Онош зөрсөн, хүндэрсэн тохиолдолын тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Нас баралтын тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Кейс хэлэлцүүлэгт оролцсон идэвхийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Ижил мэргэжилтний үнэлгээ хийсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Гар угаах мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"ХСХ мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Тохиолдол, эрсдэл мэдээлсэн байдал","months":{"1":"-","2":"-","3":3}},{"section":"Сургалт, судалгаа","name":"Байгууллагаас зохион байгуулсан сургалтанд хамрагдсан хувь","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Ажилчдад орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Иргэд болон хэвтэн эмчлүүлэгчдэд орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - ЭМБ олгоход зориулж хийсэн гарын авлага, үзүүлэн мэдээллийн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Судалгаа шинжилгээний ажил хийсэн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Up-to-date программын ашиглалт","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Үйлчлүүлэгчээс ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Хамт олноос ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Сэтгэл ханамжийн судалгааны дүн","months":{}}]},{"department":"Дотор","criteria":[{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Өвчний түүхийн стандарт бичилтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Анхан шатны маягтын хөтлөлтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Батлагдсан стандарт, удирдамжийн мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Түгээмэл үйлдлийн стандарт мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Амбулаторийн үзлэг тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Хэвтэн эмчлүүлэгчийн  тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Онош зөрсөн, хүндэрсэн тохиолдолын тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Нас баралтын тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Кейс хэлэлцүүлэгт оролцсон идэвхийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Ижил мэргэжилтний үнэлгээ хийсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Гар угаах мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"ХСХ мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Тохиолдол, эрсдэл мэдээлсэн байдал","months":{"1":"-","2":"-","3":1}},{"section":"Сургалт, судалгаа","name":"Байгууллагаас зохион байгуулсан сургалтанд хамрагдсан хувь","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Ажилчдад орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Иргэд болон хэвтэн эмчлүүлэгчдэд орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - ЭМБ олгоход зориулж хийсэн гарын авлага, үзүүлэн мэдээллийн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Судалгаа шинжилгээний ажил хийсэн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Up-to-date программын ашиглалт","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Үйлчлүүлэгчээс ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Хамт олноос ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Сэтгэл ханамжийн судалгааны дүн","months":{}}]},{"department":"Эмэгтэйчүүд","criteria":[{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Өвчний түүхийн стандарт бичилтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Анхан шатны маягтын хөтлөлтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Батлагдсан стандарт, удирдамжийн мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Түгээмэл үйлдлийн стандарт мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Амбулаторийн үзлэг тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Хэвтэн эмчлүүлэгчийн  тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Онош зөрсөн, хүндэрсэн тохиолдолын тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Нас баралтын тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Кейс хэлэлцүүлэгт оролцсон идэвхийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Ижил мэргэжилтний үнэлгээ хийсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Гар угаах мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"ХСХ мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Тохиолдол, эрсдэл мэдээлсэн байдал","months":{"1":"-","2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Эх барихын тусламж үйлчилгээний явцад үтрээг гэмтээсэн тохиолдлын тоо/ хувь","months":{"1":"-","2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Өсөлтгүй жирэмслэлт тодорхойлсон тоо","months":{"1":1,"2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Умайн гаднах жирэмслэлт тодорхойлсон тоо","months":{"1":1,"2":1,"3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Эмэгтэйчүүдийн ажилбар - Бугалганы суулгац авсан тоо","months":{"1":"-","2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Эмэгтэйчүүдийн ажилбар - Умайн хөндийд ерөндөг тавьсан тоо","months":{"1":3,"2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Эмэгтэйчүүдийн ажилбар - Умайн хөндийгөөс ерөндөг авсан тоо","months":{"1":1,"2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Эмэгтэйчүүдийн ажилбар - Бугалганд суулгац тавьсан тоо","months":{"1":1,"2":"-","3":"-"}},{"section":"Сургалт, судалгаа","name":"Байгууллагаас зохион байгуулсан сургалтанд хамрагдсан хувь","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Ажилчдад орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Иргэд болон хэвтэн эмчлүүлэгчдэд орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - ЭМБ олгоход зориулж хийсэн гарын авлага, үзүүлэн мэдээллийн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Судалгаа шинжилгээний ажил хийсэн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Up-to-date программын ашиглалт","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Үйлчлүүлэгчээс ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Хамт олноос ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Сэтгэл ханамжийн судалгааны дүн","months":{}}]},{"department":"Лаборатори","criteria":[{"section":"Тусламж үйлчилгээ","name":"Цусны дэлгэрэнгүй шинжилгээ","months":{"1":129}},{"section":"Тусламж үйлчилгээ","name":"Шээсний ерөнхий шинжилгээ","months":{"1":121}},{"section":"Тусламж үйлчилгээ","name":"Биохими","months":{"1":22}},{"section":"Тусламж үйлчилгээ","name":"Коагулограмм","months":{"1":4}},{"section":"Тусламж үйлчилгээ","name":"Иммунологи","months":{"1":"A1C-1, T3-1, T4-1, TSH-1"}},{"section":"Тусламж үйлчилгээ","name":"Түргэвчилсэн (в,с, дох, тэмбүү, хэлико)","months":{"1":"HBV-78, HCV-78, HIV-79, TPHA-79"}},{"section":"Тусламж үйлчилгээ","name":"Үтрээний наалдацын шинжилгээний тоо","months":{"1":99}},{"section":"Тусламж үйлчилгээ","name":"Умайн хүзүүний эдийн шинжилгээний тоо","months":{"1":"-","2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Умайн хүзүүний эсийн шинжилгээний тоо","months":{"1":5,"2":2,"3":4}},{"section":"Тусламж үйлчилгээ","name":"PCR  шинжилгээ","months":{"1":4,"2":0,"3":6}},{"section":"Тусламж үйлчилгээ","name":"Яаралтай шинжилгээний хариуг 10-30 мин дотор гаргасан тоо/хувь","months":{"1":"-","2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Тохиолдол, эрсдэл мэдээлсэн байдал","months":{"1":1,"2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Гар угаах мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"ХСХ мөрдөлтийн хувь","months":{}}]},{"department":"Багажийн шинжилгээ","criteria":[{"section":"Тусламж үйлчилгээ","name":"Багажийн оношилгоо - Хэвлийн хэт авиан оношилгоо","months":{"1":22,"2":7,"3":4}},{"section":"Тусламж үйлчилгээ","name":"Багажийн оношилгоо - Умайн хүзүүний дуран /AI/","months":{"1":"-","2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Багажийн оношилгоо - Зүрхний цахилгаан бичлэг","months":{"1":14,"2":2,"3":0}},{"section":"Тусламж үйлчилгээ","name":"Багажийн оношилгоо - Хөхний ЭХО","months":{"1":"-","2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Багажийн оношилгоо - Бамбайн ЭХО","months":{"1":"-","2":"-","3":"-"}},{"section":"Тусламж үйлчилгээ","name":"Багажийн оношилгоо - Зүрхний ЭХО","months":{"1":6,"2":4,"3":2}},{"section":"Тусламж үйлчилгээ","name":"Багажийн оношилгоо - Зүрхний 24 цагийн холтер","months":{"1":26,"2":6,"3":2}},{"section":"Тусламж үйлчилгээ","name":"Багажийн оношилгоо - Эмэгтэйчүүдийн хэт авиан оношилгоо","months":{"1":56,"2":20,"3":34}},{"section":"Тусламж үйлчилгээ","name":"Яаралтай шинжилгээний хариуг 10-30 мин дотор гаргасан тоо/хувь","months":{"1":"-","2":"-","3":"-","4":"-"}}]},{"department":"Сувилагч","criteria":[{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Өвчний түүхийн стандарт бичилтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Анхан шатны маягтын хөтлөлтийг үнэлсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Батлагдсан стандарт, удирдамжийн мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Түгээмэл үйлдлийн стандарт мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Нян тээгч илрүүлэх шинжилгээний тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Шээлгүүр","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Насанд хүргэгчдийн судасны гадуур тариа шимэгдүүлсэн тохиодлын тоо/хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Уян зүүтэй холбоотой гарсан халдварын тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Кейс хэлэлцүүлэгт оролцсон идэвхийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Ижил мэргэжилтний үнэлгээ хийсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Гар угаах мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"ХСХ мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Тохиолдол, эрсдэл мэдээлсэн байдал","months":{"1":"-","2":"-","3":1,"4":"-"}},{"section":"Сургалт, судалгаа","name":"Байгууллагаас зохион байгуулсан сургалтанд хамрагдсан хувь","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Ажилчдад орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Иргэд болон хэвтэн эмчлүүлэгчдэд орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - ЭМБ олгоход зориулж хийсэн гарын авлага, үзүүлэн мэдээллийн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Судалгаа шинжилгээний ажил хийсэн тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Багц цагийн сургалт","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Үйлчлүүлэгчээс ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Хамт олноос ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Сэтгэл ханамжийн судалгааны дүн","months":{}}]},{"department":"Бүртгэл","criteria":[{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Архивын баримт бичиг","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Бүртгэл хийсэн хяналтын хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Аман болон утсаар мэдээлэл өгсөн хүний хяналтын хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Хэвтэн эмчлүүлсэн хүний тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Амбулаторийн үзлэг хийлгэсэн үзлэгийн тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Өдрийн эмчилгээнд хамрагдсан хүний тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Cэтгэл ханамжийн судалгаа авсан хүний тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Байгууллагын урьдчилан сэргийлэх үзлэг хийлгэсэн хүний тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Гар угаах мөрдөлтийн хувь","months":{"5":0.866}},{"section":"Тусламж үйлчилгээ","name":"ХСХ мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Тохиолдол, эрсдэл мэдээлсэн байдал","months":{"1":2,"2":"-","3":1,"4":1}},{"section":"Сургалт, судалгаа","name":"Байгууллагаас зохион байгуулсан сургалтанд хамрагдсан хувь","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Ажилчдад орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Иргэд болон хэвтэн эмчлүүлэгчдэд орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - ЭМБ олгоход зориулж хийсэн гарын авлага, үзүүлэн мэдээллийн тоо","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Үйлчлүүлэгчээс ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Хамт олноос ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Сэтгэл ханамжийн судалгааны дүн","months":{}}]},{"department":"Тогооч","criteria":[{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Батлагдсан эмчилгээний хоолны цэсийн дагуу хоол хийсэн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Хоол үйлдвэрлэлийн хяналт бүртгэлийн дэвтэрийн хөтлөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Өдөр тутмын цэвэрлэгээний хяналтын хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Баримт бичгүүдийг стандартын дагуу хөтөлсөн хувь - Их цэвэрлэгээний хяналтын хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Эмчилгээний хоолоор үйлчилсэн нийт хүний тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Уураг багасгасан хоол өгсөн хүний тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Статистик тоон мэдээний тайлан - Нүүрс-ус нэмэгдүүлсэн хоол өгсөн хүний тоо","months":{}},{"section":"Тусламж үйлчилгээ","name":"Хоол үйлдвэрлэлтэй холбоотой гарсан алдаа, зөрчил","months":{}},{"section":"Тусламж үйлчилгээ","name":"Гар угаах мөрдөлтийн хувь","months":{"4":0.533}},{"section":"Тусламж үйлчилгээ","name":"ХСХ мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Тохиолдол, эрсдэл мэдээлсэн байдал","months":{"1":"-","2":"-","3":"-","4":"-"}},{"section":"Сургалт, судалгаа","name":"Байгууллагаас зохион байгуулсан сургалтанд хамрагдсан хувь","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Ажилчдад орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - Иргэд болон хэвтэн эмчлүүлэгчдэд орсон сургалтын тоо","months":{}},{"section":"Сургалт, судалгаа","name":"Сургалт зохион байгуулсан тоо - ЭМБ олгоход зориулж хийсэн гарын авлага, үзүүлэн мэдээллийн тоо","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Үйлчлүүлэгчээс ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Хамт олноос ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Сэтгэл ханамжийн судалгааны дүн","months":{}}]},{"department":"Үйлчлэгч","criteria":[{"section":"Тусламж үйлчилгээ","name":"Их цэвэрлэгээний хяналтын хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Өдөр тутмын цэвэрлэгээний хяналтын хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Гар угаах мөрдөлтийн хувь","months":{"4":0.666}},{"section":"Тусламж үйлчилгээ","name":"ХСХ мөрдөлтийн хувь","months":{}},{"section":"Тусламж үйлчилгээ","name":"Тохиолдол, эрсдэл мэдээлсэн байдал","months":{"1":"-","2":"-","3":"-","4":"-"}},{"section":"Сургалт, судалгаа","name":"Байгууллагаас зохион байгуулсан сургалтанд хамрагдсан хувь","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Үйлчлүүлэгчээс ирсэн гомдол санал","months":{}},{"section":"Ёс зүйн алдаа дутагдал","name":"Хамт олноос ирсэн гомдол санал","months":{}}]}];
+
+</script>
+    <script>
+window.satisfactionSurvey = {"preventive":{"m4":{"score":96,"note":"4 сар: нийт 15 хүн, дундаж оноо 4.47/5; сайн ба маш сайн үнэлгээ 96%. Дүгнэлт: мэдээлэл бүрэн өгөгдсөн, харилцаа ба шуурхай байдал 100% сайн/маш сайн."}},"source":"Сэтгэл ханамжийн судалгаа нэгтгэл.xlsx"};
+
+</script>
+    <script>
+const serviceRanges = {
+  m1: {
+    patients: "162",
+    beds: "21",
+    wait: "136",
+    satisfaction: "116",
+    notes: {
+      patients: "1 сарын нийт",
+      beds: "Хэвтэн нийт",
+      wait: "Амбулаторийн үзлэг",
+      satisfaction: "Ор хоног",
+    },
+    departments: [
+      { group: "Хэвтэн", summary: "21 хүн | 116 ор хоног", units: [["Мэдрэл", 76, "#2f80ed"], ["Дотор", 10, "#1e9f76"], ["Уламжлал", 10, "#cf7b14"], ["Эмэгтэйчүүд", 5, "#d94b45"]] },
+      { group: "Өдрийн эмчилгээ", summary: "5 хүн", units: [["Эмэгтэйчүүд", 100, "#1e9f76"]] },
+      { group: "Амбулатори", summary: "136 үзлэг", units: [["Эмэгтэйчүүд", 59, "#cf7b14"], ["Мэдрэл", 41, "#2f80ed"], ["Дотор", 0, "#1e9f76"], ["Уламжлал", 0, "#d94b45"]] },
+    ],
+    quality: [
+      ["Нийт хүн", "162", "Амбулатори 136, хэвтэн 21, өдрийн эмчилгээ 5."],
+      ["Анхан/давтан", "131 / 5", "Амбулаторийн анхан 131, давтан 5."],
+      ["Ор хоног", "116", "Дотор 14, Мэдрэл 83, Уламжлал 12, Эмэгтэйчүүд 7."],
+    ],
+  },
+  m2: {
+    patients: "53",
+    beds: "6",
+    wait: "47",
+    satisfaction: "54",
+    notes: {
+      patients: "2 сарын нийт",
+      beds: "Хэвтэн нийт",
+      wait: "Амбулаторийн үзлэг",
+      satisfaction: "Ор хоног",
+    },
+    departments: [
+      { group: "Хэвтэн", summary: "6 хүн | 54 ор хоног", units: [["Эмэгтэйчүүд", 50, "#d94b45"], ["Мэдрэл", 33, "#2f80ed"], ["Дотор", 17, "#1e9f76"], ["Уламжлал", 0, "#cf7b14"]] },
+      { group: "Өдрийн эмчилгээ", summary: "0 хүн", units: [["Бүртгэлгүй", 0, "#9aa6b8"]] },
+      { group: "Амбулатори", summary: "47 үзлэг", units: [["Эмэгтэйчүүд", 68, "#cf7b14"], ["Мэдрэл", 32, "#2f80ed"], ["Дотор", 0, "#1e9f76"], ["Уламжлал", 0, "#d94b45"]] },
+    ],
+    quality: [
+      ["Нийт хүн", "53", "Амбулатори 47, хэвтэн 6, өдрийн эмчилгээ 0."],
+      ["Анхан/давтан", "47 / 0", "Амбулаторийн анхан 47, давтан 0."],
+      ["Ор хоног", "54", "2 сарын хэвтэн эмчилгээний ор хоног."],
+    ],
+  },
+  m3: {
+    patients: "55",
+    beds: "0",
+    wait: "50",
+    satisfaction: "0",
+    notes: {
+      patients: "3 сарын нийт",
+      beds: "Хэвтэн нийт",
+      wait: "Амбулаторийн үзлэг",
+      satisfaction: "Ор хоног",
+    },
+    departments: [
+      { group: "Хэвтэн", summary: "0 хүн | 0 ор хоног", units: [["Бүртгэлгүй", 0, "#9aa6b8"]] },
+      { group: "Өдрийн эмчилгээ", summary: "5 хүн", units: [["Эмэгтэйчүүд", 100, "#1e9f76"]] },
+      { group: "Амбулатори", summary: "50 үзлэг", units: [["Эмэгтэйчүүд", 100, "#cf7b14"], ["Мэдрэл", 0, "#2f80ed"], ["Дотор", 0, "#1e9f76"], ["Уламжлал", 0, "#d94b45"]] },
+    ],
+    quality: [
+      ["Нийт хүн", "55", "Амбулатори 50, хэвтэн 0, өдрийн эмчилгээ 5."],
+      ["Анхан/давтан", "50 / 0", "3 сарын амбулаторийн анхан 50, давтан 0."],
+      ["Ор хоног", "0", "Хэвтэн эмчилгээний ор хоног бүртгэгдээгүй."],
+    ],
+  },
+  m4: {
+    patients: "101",
+    beds: "0",
+    wait: "101",
+    satisfaction: "5",
+    notes: {
+      patients: "4 сарын нийт",
+      beds: "Хэвтэн нийт",
+      wait: "Амбулатори + УС үзлэг",
+      satisfaction: "Ор хоног",
+    },
+    departments: [
+      { group: "Хэвтэн", summary: "0 хүн | 5 ор хоног", units: [["Дүгнэлтээс хассан: Мэдрэл/Уламжлал", 0, "#9aa6b8"]] },
+      { group: "Өдрийн эмчилгээ", summary: "0 хүн", units: [["Бүртгэлгүй", 0, "#9aa6b8"]] },
+      { group: "Амбулатори", summary: "53 үзлэг + УС 48 хүн", units: [["Эмэгтэйчүүд", 52, "#cf7b14"], ["УС үзлэг", 48, "#2f80ed"], ["Дотор", 1, "#1e9f76"], ["Мэдрэл", 0, "#9aa6b8"], ["Уламжлал", 0, "#d94b45"]] },
+    ],
+    quality: [
+      ["Нийт хүн", "101", "4 сарын амбулатори 53, урьдчилан сэргийлэх үзлэг 48, ор хоног 5."],
+      ["Хассан тасаг", "2", "Мэдрэл, Уламжлалын чанарын шалгуурыг 4 сараас дүгнэлтэд оруулахгүй."],
+      ["Ор хоног", "5", "4 сарын бөглөгдсөн ор хоног."],
+    ],
+  },
+  q1: {
+    patients: "270",
+    beds: "27",
+    wait: "233",
+    satisfaction: "170",
+    notes: {
+      patients: "I улирлын нийт",
+      beds: "Хэвтэн нийт",
+      wait: "Амбулаторийн үзлэг",
+      satisfaction: "Ор хоног",
+    },
+    departments: [
+      { group: "Хэвтэн", summary: "27 хүн | 170 ор хоног", units: [["Мэдрэл", 67, "#2f80ed"], ["Эмэгтэйчүүд", 15, "#d94b45"], ["Уламжлал", 7, "#cf7b14"], ["Дотор", 7, "#1e9f76"]] },
+      { group: "Өдрийн эмчилгээ", summary: "10 хүн", units: [["Эмэгтэйчүүд", 100, "#1e9f76"]] },
+      { group: "Амбулатори", summary: "233 үзлэг", units: [["Эмэгтэйчүүд", 70, "#cf7b14"], ["Мэдрэл", 30, "#2f80ed"], ["Дотор", 0, "#1e9f76"], ["Уламжлал", 0, "#d94b45"]] },
+    ],
+    quality: [
+      ["Нийт хүн", "270", "Амбулатори 233, хэвтэн 27, өдрийн эмчилгээ 10."],
+      ["Анхан/давтан", "251 / 6", "Амбулаторийн анхан 251, давтан 6."],
+      ["Ор хоног", "170", "1-3 сарын хэвтэн эмчилгээний ор хоног."],
+    ],
+  },
+  ytd: {
+    patients: "323",
+    beds: "27",
+    wait: "286",
+    satisfaction: "175",
+    notes: {
+      patients: "1-4 сарын нийт",
+      beds: "Хэвтэн нийт",
+      wait: "Амбулаторийн үзлэг",
+      satisfaction: "Ор хоног",
+    },
+    departments: [
+      { group: "Хэвтэн", summary: "27 хүн | 175 ор хоног", units: [["Мэдрэл", 67, "#2f80ed"], ["Эмэгтэйчүүд", 15, "#d94b45"], ["Уламжлал", 11, "#cf7b14"], ["Дотор", 7, "#1e9f76"]] },
+      { group: "Өдрийн эмчилгээ", summary: "10 хүн", units: [["Эмэгтэйчүүд", 100, "#1e9f76"]] },
+      { group: "Амбулатори", summary: "286 үзлэг", units: [["Эмэгтэйчүүд", 75, "#cf7b14"], ["Мэдрэл", 25, "#2f80ed"], ["Дотор", 1, "#1e9f76"], ["Уламжлал", 0, "#d94b45"]] },
+    ],
+    quality: [
+      ["Нийт хүн", "323", "Амбулатори 286, хэвтэн 27, өдрийн эмчилгээ 10."],
+      ["Анхан/давтан", "259 / 27", "Амбулаторийн үзлэгийн анхан болон давтан дүн."],
+      ["Ор хоног", "175", "Дотор 21, Мэдрэл 113, Уламжлал 17, Эмэгтэйчүүд 24."],
+    ],
+  },
+};
+
+const periodMonths = {
+  m1: [1],
+  m2: [2],
+  m3: [3],
+  m4: [4],
+  m5: [5],
+  m6: [6],
+  m7: [7],
+  m8: [8],
+  m9: [9],
+  m10: [10],
+  m11: [11],
+  m12: [12],
+  q1: [1, 2, 3],
+  q2: [4, 5, 6],
+  q3: [7, 8, 9],
+  q4: [10, 11, 12],
+  allq: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+};
+
+const periodLabels = {
+  m1: "1 сар",
+  m2: "2 сар",
+  m3: "3 сар",
+  m4: "4 сар",
+  m5: "5 сар",
+  m6: "6 сар",
+  m7: "7 сар",
+  m8: "8 сар",
+  m9: "9 сар",
+  m10: "10 сар",
+  m11: "11 сар",
+  m12: "12 сар",
+  q1: "I улирал",
+  q2: "II улирал",
+  q3: "III улирал",
+  q4: "IV улирал",
+  allq: "Нийт улирал",
+};
+
+function makeEmptyServiceRange(month) {
+  return {
+    patients: "0",
+    beds: "0",
+    wait: "0",
+    satisfaction: "0",
+    notes: {
+      patients: `${month} сарын нийт`,
+      beds: "Хэвтэн нийт",
+      wait: "Амбулаторийн үзлэг",
+      satisfaction: "Ор хоног",
+    },
+    departments: [
+      { group: "Хэвтэн", summary: "0 хүн | 0 ор хоног", units: [["Бүртгэл ороогүй", 0, "#9aa6b8"]] },
+      { group: "Өдрийн эмчилгээ", summary: "0 хүн", units: [["Бүртгэл ороогүй", 0, "#9aa6b8"]] },
+      { group: "Амбулатори", summary: "0 үзлэг", units: [["Бүртгэл ороогүй", 0, "#9aa6b8"]] },
+    ],
+    quality: [
+      ["Нийт хүн", "0", `${month} сарын үйлчилгээний тоон бүртгэл ороогүй байна.`],
+      ["Анхан/давтан", "0 / 0", "Амбулаторийн анхан болон давтан бүртгэл ороогүй байна."],
+      ["Ор хоног", "0", "Ор хоног бүртгэгдээгүй байна."],
+    ],
+  };
+}
+
+for (let month = 5; month <= 12; month += 1) {
+  serviceRanges[`m${month}`] = makeEmptyServiceRange(month);
+}
+
+serviceRanges.q2 = makeEmptyServiceRange("II улирал");
+serviceRanges.q2.notes.patients = "4-6 сарын нийт";
+serviceRanges.q2.quality[0][2] = "4-6 сарын үйлчилгээний тоон бүртгэл ороогүй байна.";
+serviceRanges.q3 = makeEmptyServiceRange("III улирал");
+serviceRanges.q3.notes.patients = "7-9 сарын нийт";
+serviceRanges.q3.quality[0][2] = "7-9 сарын үйлчилгээний тоон бүртгэл ороогүй байна.";
+serviceRanges.q4 = makeEmptyServiceRange("IV улирал");
+serviceRanges.q4.notes.patients = "10-12 сарын нийт";
+serviceRanges.q4.quality[0][2] = "10-12 сарын үйлчилгээний тоон бүртгэл ороогүй байна.";
+serviceRanges.allq = {
+  ...serviceRanges.ytd,
+  notes: {
+    ...serviceRanges.ytd.notes,
+    patients: "I-IV улирлын нийт",
+  },
+  quality: [
+    ["Нийт хүн", "323", "I-IV улирлын одоогоор бүртгэгдсэн нийт: амбулатори 286, хэвтэн 27, өдрийн эмчилгээ 10."],
+    ["Ор хоног", "175", "I-IV улирлын одоогоор бүртгэгдсэн ор хоног."],
+  ],
+};
+
+const generalIndicators = {
+  m1: {
+    first: 131,
+    repeat: 5,
+    male: 22,
+    female: 114,
+    ambulatory: 136,
+    inpatient: 21,
+    city: 12,
+    rural: 9,
+    dayCare: 5,
+    bedDays: 116,
+    bedTurnover: "0.81",
+    ofa: "1.22%",
+    usVisit: "-",
+    ofaFormula: "(116 / 26 / 365) * 100",
+    turnoverFormula: "21 / 26",
+  },
+  m2: {
+    first: 47,
+    repeat: 0,
+    male: 5,
+    female: 42,
+    ambulatory: 47,
+    inpatient: 6,
+    city: 6,
+    rural: 0,
+    dayCare: 0,
+    bedDays: 54,
+    bedTurnover: "0.23",
+    ofa: "0.57%",
+    usVisit: "-",
+    ofaFormula: "(54 / 26 / 365) * 100",
+    turnoverFormula: "6 / 26",
+  },
+  m3: {
+    first: 50,
+    repeat: 0,
+    male: 0,
+    female: 50,
+    ambulatory: 50,
+    inpatient: 0,
+    city: 0,
+    rural: 0,
+    dayCare: 5,
+    bedDays: 0,
+    bedTurnover: "0.00",
+    ofa: "0.00%",
+    usVisit: "2 байгууллага / 14 хүн",
+    ofaFormula: "(0 / 26 / 365) * 100",
+    turnoverFormula: "0 / 26",
+  },
+  m4: {
+    first: 31,
+    repeat: 22,
+    male: 0,
+    female: 53,
+    ambulatory: 101,
+    inpatient: 0,
+    city: 0,
+    rural: 0,
+    dayCare: 0,
+    bedDays: 5,
+    bedTurnover: "0.00",
+    ofa: "0.05%",
+    usVisit: "48 хүн",
+    ofaFormula: "(5 / 26 / 365) * 100",
+    turnoverFormula: "0 / 26",
+  },
+  q1: {
+    first: 228,
+    repeat: 5,
+    male: 27,
+    female: 206,
+    ambulatory: 233,
+    inpatient: 27,
+    city: 18,
+    rural: 9,
+    dayCare: 10,
+    bedDays: 170,
+    bedTurnover: "1.04",
+    ofa: "1.79%",
+    usVisit: "2 байгууллага / 14 хүн",
+    ofaFormula: "(170 / 26 / 365) * 100",
+    turnoverFormula: "27 / 26",
+  },
+  ytd: {
+    first: 259,
+    repeat: 27,
+    male: 27,
+    female: 259,
+    ambulatory: 334,
+    inpatient: 27,
+    city: 18,
+    rural: 9,
+    dayCare: 10,
+    bedDays: 175,
+    bedTurnover: "1.04",
+    ofa: "1.85%",
+    usVisit: "2 байгууллага / 14 хүн + 4 сар 48 хүн",
+    ofaFormula: "(175 / 26 / 365) * 100",
+    turnoverFormula: "27 / 26",
+  },
+};
+
+function makeEmptyGeneralIndicators(month) {
+  return {
+    first: 0,
+    repeat: 0,
+    male: 0,
+    female: 0,
+    ambulatory: 0,
+    inpatient: 0,
+    city: 0,
+    rural: 0,
+    dayCare: 0,
+    bedDays: 0,
+    bedTurnover: "0.00",
+    ofa: "0.00%",
+    usVisit: "-",
+    ofaFormula: "(0 / 26 / 365) * 100",
+    turnoverFormula: "0 / 26",
+  };
+}
+
+for (let month = 5; month <= 12; month += 1) {
+  generalIndicators[`m${month}`] = makeEmptyGeneralIndicators(month);
+}
+
+generalIndicators.q2 = makeEmptyGeneralIndicators("II улирал");
+generalIndicators.q3 = makeEmptyGeneralIndicators("III улирал");
+generalIndicators.q4 = makeEmptyGeneralIndicators("IV улирал");
+generalIndicators.allq = { ...generalIndicators.ytd };
+
+const satisfactionIndicators = {
+  m1: {
+    ambulatory: { score: 96, note: "Амбулатори I улирал: маш сайн 239, сайн 164, дунд 13, муу 2" },
+    inpatient: { score: 92, note: "Хэвтэн I улирал: сэтгэл ханамжтай 24, дунд зэрэг 2, ханамжгүй 0" },
+    preventive: null,
+    staff: { score: 78, note: "Ажилчдын I улирлын 6 үзүүлэлтийн дундаж" },
+  },
+  m2: {
+    ambulatory: { score: 96, note: "Амбулатори I улирал: маш сайн 239, сайн 164, дунд 13, муу 2" },
+    inpatient: { score: 92, note: "Хэвтэн I улирал: сэтгэл ханамжтай 24, дунд зэрэг 2, ханамжгүй 0" },
+    preventive: null,
+    staff: { score: 78, note: "Ажилчдын I улирлын 6 үзүүлэлтийн дундаж" },
+  },
+  m3: {
+    ambulatory: { score: 96, note: "Амбулатори I улирал: маш сайн 239, сайн 164, дунд 13, муу 2" },
+    inpatient: { score: 92, note: "Хэвтэн I улирал: сэтгэл ханамжтай 24, дунд зэрэг 2, ханамжгүй 0" },
+    preventive: null,
+    staff: { score: 78, note: "Ажилчдын I улирлын 6 үзүүлэлтийн дундаж" },
+  },
+  q1: {
+    ambulatory: { score: 96, note: "I улирал: (маш сайн + сайн) / нийт = 403 / 418" },
+    inpatient: { score: 92, note: "I улирал: сэтгэл ханамжтай 24 / нийт 26" },
+    preventive: null,
+    staff: { score: 78, note: "I улирал: 62.39%, 83.3%, 89%, 78.6%, 73.6%, 83.3% дундаж" },
+  },
+};
+
+["m4", "m5", "m6", "q2", "m7", "m8", "m9", "q3", "m10", "m11", "m12", "q4"].forEach((key) => {
+  satisfactionIndicators[key] = {
+    ambulatory: null,
+    inpatient: null,
+    preventive: null,
+    staff: null,
+  };
+});
+const preventiveSatisfactionApril = window.satisfactionSurvey?.preventive?.m4 || {
+  score: 96,
+  note:
+    "4 сар: нийт 15 хүн, дундаж оноо 4.47/5; сайн ба маш сайн үнэлгээ 96%. Дүгнэлт: мэдээлэл бүрэн өгөгдсөн, харилцаа ба шуурхай байдал 100% сайн/маш сайн.",
+};
+satisfactionIndicators.m4.preventive = preventiveSatisfactionApril;
+satisfactionIndicators.q2.preventive = satisfactionIndicators.m4.preventive;
+satisfactionIndicators.allq = { ...satisfactionIndicators.q1, preventive: satisfactionIndicators.m4.preventive };
+
+const qualityDataset = window.qualityDataset || [];
+qualityDataset.push({
+  department: "Сэтгэл ханамж",
+  criteria: [
+    {
+      section: "Сэтгэл ханамжийн судалгаа",
+      name: "Урьдчилан сэргийлэх үзлэгийн сэтгэл ханамжийн судалгааны дүн",
+      months: { 4: preventiveSatisfactionApril.score },
+    },
+  ],
+});
+const excludedFromApril = new Set(["Мэдрэл", "Уламжлал"]);
+const qualityEditsKey = "hospitalQualityKpiEdits";
+const dashboardVersionUrl = "dashboard-version.js";
+const departmentList = document.querySelector("#departmentList");
+const qualityList = document.querySelector("#qualityList");
+const chips = document.querySelectorAll(".chip");
+const criteriaGraphList = document.querySelector("#criteriaGraphList");
+const refreshStatus = document.querySelector("[data-refresh-status]");
+const generalStats = document.querySelector("#generalStats");
+const formulaStats = document.querySelector("#formulaStats");
+const satisfactionQuality = document.querySelector("#satisfactionQuality");
+let activeRange = "m1";
+let qualityEdits = {};
+let lastEditAt = 0;
+let currentDashboardVersion = null;
+
+try {
+  qualityEdits = JSON.parse(localStorage.getItem(qualityEditsKey) || "{}");
+} catch {
+  qualityEdits = {};
+}
+
+function makeEditKey(department, name, month) {
+  return `${department}::${name}::${month}`;
+}
+
+function applyStoredEdits() {
+  qualityDataset.forEach((department) => {
+    department.criteria.forEach((criterion) => {
+      Object.entries(qualityEdits).forEach(([key, value]) => {
+        if (key.startsWith(`${department.department}::${criterion.name}::`)) {
+          const month = key.split("::").pop();
+          criterion.months[month] = value;
+        }
+      });
+    });
+  });
+}
+
+function saveEdit(department, name, month, value) {
+  lastEditAt = Date.now();
+  const key = makeEditKey(department, name, month);
+  qualityEdits[key] = value;
+  localStorage.setItem(qualityEditsKey, JSON.stringify(qualityEdits));
+  const item = qualityDataset.find((entry) => entry.department === department);
+  const criterion = item?.criteria.find((entry) => entry.name === name);
+  if (criterion) criterion.months[String(month)] = value;
+}
+
+function isExcludedMonth(department, month) {
+  return excludedFromApril.has(department) && month >= 4;
+}
+
+function renderDepartments(departments) {
+  departmentList.innerHTML = departments
+    .map(
+      ({ group, summary, units }) => `
+        <div class="dept-group">
+          <div class="dept-group-title">
+            <strong>${group}</strong>
+            <span>${summary}</span>
+          </div>
+          ${units
+            .map(
+              ([name, value, color]) => `
+                <div class="dept-row">
+                  <div class="dept-meta">
+                    <span>${name}</span>
+                    <strong>${value}%</strong>
+                  </div>
+                  <div class="bar" style="--value:${value}; --bar-color:${color}">
+                    <span></span>
+                  </div>
+                </div>
+              `
+            )
+            .join("")}
+        </div>
+      `
+    )
+    .join("");
+}
+
+function renderQuality(metrics, qualityStats) {
+  const linked = [
+    ["Эрсдэл/тохиолдол", `${qualityStats.riskTotal}`, "Тохиолдол, эрсдэл, гомдол, алдаа зөрчлийн мөрүүдийн нийлбэр."],
+  ];
+
+  qualityList.innerHTML = metrics
+    .filter(([name]) => name !== "Анхан/давтан")
+    .concat(linked)
+    .map(
+      ([name, value, note]) => `
+        <li>
+          <span>${name}</span>
+          <strong>${value}</strong>
+          <small>${note}</small>
+        </li>
+      `
+    )
+    .join("");
+}
+
+function renderGeneralIndicators(rangeKey) {
+  const data = generalIndicators[rangeKey];
+  if (!data) return;
+
+  generalStats.innerHTML = [
+    ["Анхан", data.first, "Амбулаторийн анхны үзлэг"],
+    ["Давтан", data.repeat, "Амбулаторийн давтан үзлэг"],
+    ["Эр", data.male, "Эрэгтэй үйлчлүүлэгч"],
+    ["Эм", data.female, "Эмэгтэй үйлчлүүлэгч"],
+    ["Нийт амбулатори", data.ambulatory, "Амбулаторийн нийт үзлэг"],
+    ["Хэвтэн", data.inpatient, "Хэвтэн эмчлүүлэгч"],
+    ["Хот", data.city, "Хотын хэвтэн бүртгэл"],
+    ["Хөдөө", data.rural, "Хөдөөгийн хэвтэн бүртгэл"],
+    ["Өдрийн эмчилгээ", data.dayCare, "Өдрийн эмчилгээний тоо"],
+    ["Ор хоног", data.bedDays, "Хэвтэн эмчилгээний ор хоног"],
+    ["УС үзлэг", data.usVisit, "Урьдчилан сэргийлэх үзлэг"],
+  ]
+    .map(
+      ([label, value, note]) => `
+        <div class="overview-stat">
+          <span>${label}</span>
+          <strong>${value}</strong>
+          <small>${note}</small>
+        </div>
+      `
+    )
+    .join("");
+
+  formulaStats.innerHTML = [
+    ["ОФА %", data.ofa, `ОФА = Ор хоног / 26 / 365 * 100`, data.ofaFormula],
+    ["Орны эргэлт", data.bedTurnover, "Орны эргэлт = Хэвтэн нийт / 26", data.turnoverFormula],
+  ]
+    .map(
+      ([label, value, note, formula]) => `
+        <div class="formula-card">
+          <span>${label}</span>
+          <strong>${value}</strong>
+          <small>${note}</small>
+          <code>${formula}</code>
+        </div>
+      `
+    )
+    .join("");
+}
+
+function renderSatisfactionIndicators(rangeKey) {
+  const data = satisfactionIndicators[rangeKey] || {};
+  const items = [
+    ["Амбулатори", data.ambulatory, "Амбулаторийн үйлчлүүлэгчийн сэтгэл ханамж"],
+    ["Хэвтэн", data.inpatient, "Хэвтэн эмчлүүлэгчийн сэтгэл ханамж"],
+    ["Урьдчилан сэргийлэх", data.preventive, "УС үзлэгийн сэтгэл ханамж"],
+    ["Ажилчид", data.staff, "Ажилчдын сэтгэл ханамж"],
+  ];
+
+  satisfactionQuality.innerHTML = `
+    <div class="satisfaction-title">
+      <span>Сэтгэл ханамжийн үзүүлэлт</span>
+      <span>${periodLabels[rangeKey] || ""}</span>
+    </div>
+    <div class="satisfaction-grid">
+      ${items
+        .map(([label, value, fallback]) => {
+          const score = value?.score ?? "—";
+          const note = value?.note ?? `${fallback}: бүртгэл ороогүй`;
+          const barValue = typeof value?.score === "number" ? value.score : 0;
+          return `
+            <div class="satisfaction-card">
+              <strong>${label}</strong>
+              <b>${typeof score === "number" ? `${score}%` : score}</b>
+              <div class="bar" style="--value:${barValue}; --bar-color:${barValue ? "#1e9f76" : "#9aa6b8"}">
+                <span></span>
+              </div>
+              <small>${note}</small>
+            </div>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
+}
+
+function normalizeValue(value) {
+  if (value === null || value === undefined || value === "") return null;
+  if (typeof value === "string" && value.trim() === "-") return 0;
+  if (typeof value === "number") return value;
+  const parsed = Number(String(value).replace("%", "").trim());
+  return Number.isFinite(parsed) ? parsed : String(value).trim();
+}
+
+function isFilled(value) {
+  return value !== null && value !== undefined && value !== "";
+}
+
+function isRiskCriterion(name) {
+  return /тохиолдол|эрсдэл|алдаа|зөрчил|нас баралт|гомдол|онош зөрсөн|халдвар/i.test(name);
+}
+
+function isPercentCriterion(name) {
+  return /хувь|мөрдөлт|хяналт|стандарт/i.test(name);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+function getSelectedRows(departmentName) {
+  if (departmentName === "all") {
+    return qualityDataset.flatMap((department) =>
+      department.criteria.map((criterion) => ({ ...criterion, department: department.department }))
+    );
+  }
+
+  const department = qualityDataset.find((item) => item.department === departmentName);
+  return (department?.criteria || []).map((criterion) => ({ ...criterion, department: departmentName }));
+}
+
+function getCriterionTotal(row, months) {
+  return months
+    .filter((month) => !isExcludedMonth(row.department, month))
+    .map((month) => normalizeValue(row.months?.[String(month)] ?? null))
+    .filter((value) => typeof value === "number")
+    .reduce((sum, value) => sum + value, 0);
+}
+
+function getCriterionFilledCount(row, months) {
+  return months
+    .filter((month) => !isExcludedMonth(row.department, month))
+    .filter((month) => isFilled(row.months?.[String(month)] ?? null)).length;
+}
+
+const ethicsBundleNames = [
+  "Үйлчлүүлэгчээс ирсэн гомдол санал",
+  "Хамт олноос ирсэн гомдол санал",
+  "Сэтгэл ханамжийн судалгааны дүн",
+];
+const hiddenMergedCriteriaNames = new Set(["Тохиолдол мэдээлсэн байдал"]);
+const mergedCriterionDisplayNames = {
+  "Тохиолдол мэдээлсэн байдал": "Тохиолдол, эрсдэл мэдээлсэн байдал",
+};
+
+function isEthicsBundleCriterion(name) {
+  return ethicsBundleNames.includes(name);
+}
+
+function getCleanSectionName(row) {
+  return row.section && !row.section.includes("?") ? row.section : "Тусламж үйлчилгээ";
+}
+
+function getDisplayCriterionName(name) {
+  return mergedCriterionDisplayNames[name] || name;
+}
+
+function buildNamedCriteriaBundle(rows, months, names, title, section) {
+  const items = names
+    .map((name) => {
+      const matchingRows = rows.filter((row) => row.name === name);
+      const values = matchingRows.flatMap((row) =>
+        months
+          .filter((month) => !isExcludedMonth(row.department, month))
+          .map((month) => normalizeValue(row.months?.[String(month)] ?? null))
+          .filter((value) => typeof value === "number")
+      );
+      const filled = matchingRows.reduce((sum, row) => sum + getCriterionFilledCount(row, months), 0);
+      const isPercent = isPercentCriterion(name);
+      const value = isPercent
+        ? values.length
+          ? Math.round(
+              values.reduce((sum, item) => sum + (item <= 1 ? item * 100 : item), 0) / values.length
+            )
+          : 0
+        : values.reduce((sum, item) => sum + item, 0);
+
+      return {
+        department: name,
+        value,
+        filled,
+        isPercent,
+      };
+    })
+    .filter((item) => item.filled > 0 || item.value > 0);
+
+  if (!items.length) return null;
+
+  return {
+    name: title,
+    section,
+    departments: items,
+    total: items.reduce((sum, item) => sum + (item.isPercent ? 0 : item.value), 0),
+    filled: items.reduce((sum, item) => sum + item.filled, 0),
+    count: items.length,
+    isPercent: false,
+    customSummary: `${items.length} үзүүлэлт`,
+  };
+}
+
+function buildEthicsBundle(rows, months) {
+  return buildNamedCriteriaBundle(
+    rows,
+    months,
+    ethicsBundleNames,
+    "Ёс зүйн гомдол, санал, сэтгэл ханамж",
+    "Ёс зүйн алдаа дутагдал"
+  );
+}
+
+function getDuplicateNamesBySection(rows, section) {
+  const counts = new Map();
+  rows
+    .filter((row) => getCleanSectionName(row) === section)
+    .forEach((row) => counts.set(row.name, (counts.get(row.name) || 0) + 1));
+  return Array.from(counts.entries())
+    .filter(([, count]) => count > 1)
+    .map(([name]) => name)
+    .filter((name) => !isEthicsBundleCriterion(name) && !hiddenMergedCriteriaNames.has(name));
+}
+
+function buildSectionDuplicateBundles(rows, months) {
+  return [
+    {
+      section: "Тусламж үйлчилгээ",
+      title: "Тусламж үйлчилгээний давхардсан шалгуур",
+    },
+    {
+      section: "Сургалт, судалгаа",
+      title: "Сургалт, судалгааны давхардсан шалгуур",
+    },
+  ]
+    .map((config) => {
+      const names = getDuplicateNamesBySection(rows, config.section);
+      return buildNamedCriteriaBundle(rows, months, names, config.title, config.section);
+    })
+    .filter(Boolean);
+}
+
+function buildMergedCriteria(rows, months) {
+  const groups = new Map();
+  const bundledNames = new Set([
+    ...ethicsBundleNames,
+    ...getDuplicateNamesBySection(rows, "Тусламж үйлчилгээ"),
+    ...getDuplicateNamesBySection(rows, "Сургалт, судалгаа"),
+  ]);
+
+  rows.forEach((row) => {
+    if (hiddenMergedCriteriaNames.has(row.name)) return;
+    if (bundledNames.has(row.name)) return;
+
+    const includedMonths = months.filter((month) => !isExcludedMonth(row.department, month));
+    if (!includedMonths.length) return;
+
+    const filledCount = getCriterionFilledCount(row, months);
+    const valueTotal = getCriterionTotal(row, months);
+    if (!filledCount && valueTotal === 0) return;
+
+    const existing = groups.get(row.name) || {
+      name: row.name,
+      section: row.section && !row.section.includes("?") ? row.section : "Тусламж үйлчилгээ",
+      departments: [],
+      total: 0,
+      filled: 0,
+      count: 0,
+      isPercent: isPercentCriterion(row.name),
+    };
+
+    existing.departments.push({
+      department: row.department,
+      value: valueTotal,
+      filled: filledCount,
+    });
+    existing.total += valueTotal;
+    existing.filled += filledCount;
+    existing.count += 1;
+    groups.set(row.name, existing);
+  });
+
+  const bundledCriteria = [buildEthicsBundle(rows, months), ...buildSectionDuplicateBundles(rows, months)].filter(Boolean);
+  const merged = Array.from(groups.values())
+    .filter((group) => group.count > 1)
+    .sort((a, b) => b.count - a.count || b.filled - a.filled)
+    .slice(0, Math.max(10 - bundledCriteria.length, 0));
+
+  return [...bundledCriteria, ...merged];
+}
+
+function renderMergedCriteriaCharts(stats) {
+  const merged = buildMergedCriteria(stats.rows, stats.months);
+  if (!merged.length) {
+    mergedCriteriaCharts.innerHTML = `
+      <div class="merged-empty">
+        <strong>Давхцсан бөглөгдсөн шалгуур алга</strong>
+        <small>Ижил шалгуур олон тасагт бөглөгдвөл энд нэгдсэн график болж гарна.</small>
+      </div>
+    `;
+    return;
+  }
+
+  mergedCriteriaCharts.innerHTML = merged
+    .map((group) => {
+      const denominator = group.isPercent
+        ? Math.max(...group.departments.map((item) => item.value), 1)
+        : group.customSummary
+        ? Math.max(...group.departments.map((item) => item.value), 1)
+        : Math.max(group.total, 1);
+      const sortedDepartments = group.departments
+        .slice()
+        .sort((a, b) => b.value - a.value || b.filled - a.filled);
+      const summaryValue = group.customSummary
+        ? group.customSummary
+        : group.isPercent
+        ? `${Math.round(group.total / Math.max(group.departments.length, 1))}% дундаж`
+        : `${group.total} нийт`;
+
+      return `
+        <article class="merged-chart-card">
+          <header>
+            <div>
+              <strong>${escapeHtml(group.name)}</strong>
+              <small>${escapeHtml(group.section)} | ${group.customSummary ? "багц үзүүлэлт" : `${group.count} тасаг/алба`}</small>
+            </div>
+            <span class="pill">${summaryValue}</span>
+          </header>
+          <div class="merged-bars">
+            ${sortedDepartments
+              .map((item) => {
+                const itemIsPercent = item.isPercent ?? group.isPercent;
+                const percent = group.isPercent
+                  ? Math.min(Math.round((item.value / denominator) * 100), 100)
+                  : Math.round((item.value / denominator) * 100);
+                const shownValue = itemIsPercent ? `${item.value}%` : item.value;
+                return `
+                  <div class="merged-row">
+                    <div class="merged-meta">
+                      <span>${escapeHtml(item.department)}</span>
+                      <strong>${shownValue} · ${percent}%</strong>
+                    </div>
+                    <div class="bar" style="--value:${percent}; --bar-color:#2f80ed">
+                      <span></span>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")}
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+function getCriterionMonthValues(row, months) {
+  const isPercent = isPercentCriterion(row.name);
+  return months
+    .filter((month) => !isExcludedMonth(row.department, month))
+    .map((month) => {
+      const raw = row.months?.[String(month)] ?? null;
+      if (typeof raw === "string" && raw.trim() === "-") return null;
+      const normalized = normalizeValue(raw);
+      if (!isFilled(raw) || typeof normalized !== "number") return null;
+      const value = isPercent && normalized <= 1 ? Math.round(normalized * 100) : normalized;
+      return {
+        month,
+        value,
+        shown: isPercent ? `${value}%` : value,
+      };
+    })
+    .filter(Boolean);
+}
+
+function getCriterionMonthValueMap(row, months) {
+  const values = new Map();
+  getCriterionMonthValues(row, months).forEach((item) => values.set(item.month, item));
+  return values;
+}
+
+function renderCriteriaValueGraphs(stats) {
+  const grouped = new Map();
+  const combinedRows = new Map();
+
+  stats.rows.forEach((row) => {
+    const monthValues = getCriterionMonthValues(row, stats.months);
+    if (!monthValues.length) return;
+    const section = getCleanSectionName(row);
+    const displayName = getDisplayCriterionName(row.name);
+    const rowKey = `${section}::${row.department}::${displayName}`;
+    const existing = combinedRows.get(rowKey);
+
+    if (existing) {
+      monthValues.forEach((item) => {
+        const current = existing.monthValueMap.get(item.month);
+        const value = current ? (Number(current.value) || 0) + (Number(item.value) || 0) : item.value;
+        existing.monthValueMap.set(item.month, {
+          month: item.month,
+          value,
+          shown: isPercentCriterion(displayName) ? `${value}%` : value,
+        });
+      });
+      existing.monthValues = Array.from(existing.monthValueMap.values()).sort((a, b) => a.month - b.month);
+      return;
+    }
+
+    combinedRows.set(rowKey, {
+      ...row,
+      name: displayName,
+      monthValues,
+      monthValueMap: getCriterionMonthValueMap(row, stats.months),
+    });
+  });
+
+  Array.from(combinedRows.values()).forEach((row) => {
+    const section = getCleanSectionName(row);
+    if (!grouped.has(section)) grouped.set(section, []);
+    grouped.get(section).push(row);
+  });
+
+  const sections = Array.from(grouped, ([section, rows]) => ({ section, rows })).sort((a, b) =>
+    a.section.localeCompare(b.section, "mn")
+  );
+
+  if (!sections.length) {
+    criteriaGraphList.innerHTML = `
+      <div class="merged-empty">
+        <strong>Тоон утгатай шалгуур алга</strong>
+        <small>Сонгосон хугацаанд бөглөгдсөн тоон утга байхгүй байна.</small>
+      </div>
+    `;
+    return;
+  }
+
+  criteriaGraphList.innerHTML = sections
+    .map(
+      (section) => `
+        <section class="criteria-graph-section">
+          <header>
+            <h4>${escapeHtml(section.section)}</h4>
+            <span>${section.rows.length} үзүүлэлт</span>
+          </header>
+          <div class="criteria-table-wrap">
+            <table class="criteria-month-table">
+              <thead>
+                <tr>
+                  <th>Тасаг/алба</th>
+                  <th>Шалгуур</th>
+                  ${stats.months.map((month) => `<th>${month} сар</th>`).join("")}
+                </tr>
+              </thead>
+              <tbody>
+                ${section.rows
+                  .map((row) => {
+                    const maxValue = Math.max(...row.monthValues.map((item) => Math.abs(Number(item.value) || 0)), 1);
+                    return `
+                      <tr>
+                        <td>${escapeHtml(row.department)}</td>
+                        <td>${escapeHtml(row.name)}</td>
+                        ${stats.months
+                          .map((month) => {
+                            const item = row.monthValueMap.get(month);
+                            if (!item) return `<td class="empty-month-cell">-</td>`;
+                            const percent = Math.min(Math.round(((Number(item.value) || 0) / maxValue) * 100), 100);
+                            return `
+                              <td>
+                                <div class="table-cell-bar">
+                                  <strong>${escapeHtml(item.shown)}</strong>
+                                  <div class="bar" style="--value:${percent}; --bar-color:#1e9f76">
+                                    <span></span>
+                                  </div>
+                                </div>
+                              </td>
+                            `;
+                          })
+                          .join("")}
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      `
+    )
+    .join("");
+}
+
+function summarizeQuality(departmentName, rangeKey) {
+  const months = periodMonths[rangeKey];
+  const rows = getSelectedRows(departmentName);
+  const sections = new Map();
+  let possible = 0;
+  let filled = 0;
+  let riskTotal = 0;
+  let countTotal = 0;
+  const percentValues = [];
+  const activeRows = [];
+
+  rows.forEach((row) => {
+    const sectionName = row.section && !row.section.includes("?") ? row.section : "Тусламж үйлчилгээ";
+    const section = sections.get(sectionName) || { name: sectionName, possible: 0, filled: 0, risk: 0, active: 0 };
+    const includedMonths = months.filter((month) => !isExcludedMonth(row.department, month));
+    const values = includedMonths.map((month) => row.months?.[String(month)] ?? null);
+    const filledValues = values.filter(isFilled);
+    const normalizedValues = filledValues.map(normalizeValue);
+    const numericValues = normalizedValues.filter((value) => typeof value === "number");
+
+    possible += includedMonths.length;
+    filled += filledValues.length;
+    section.possible += includedMonths.length;
+    section.filled += filledValues.length;
+
+    if (filledValues.length) {
+      section.active += 1;
+      activeRows.push({ ...row, section: sectionName, values, months: includedMonths });
+    }
+
+    if (isRiskCriterion(row.name)) {
+      const risk = numericValues.reduce((sum, value) => sum + value, 0);
+      riskTotal += risk;
+      section.risk += risk;
+    } else if (isPercentCriterion(row.name)) {
+      numericValues.forEach((value) => percentValues.push(value <= 1 ? value * 100 : value));
+    } else {
+      countTotal += numericValues.reduce((sum, value) => sum + value, 0);
+    }
+
+    sections.set(sectionName, section);
+  });
+
+  const completion = possible ? Math.round((filled / possible) * 100) : 0;
+  const averagePercent = percentValues.length
+    ? Math.round(percentValues.reduce((sum, value) => sum + value, 0) / percentValues.length)
+    : null;
+
+  return {
+    months,
+    rows,
+    activeRows,
+    sections: Array.from(sections.values()).sort((a, b) => b.filled - a.filled),
+    possible,
+    filled,
+    completion,
+    averagePercent,
+    riskTotal,
+    countTotal,
+  };
+}
+
+function renderQualityExplorer() {
+  const stats = summarizeQuality("all", activeRange);
+
+  renderCriteriaValueGraphs(stats);
+  return stats;
+}
+
+function setRange(rangeKey) {
+  const data = serviceRanges[rangeKey];
+  activeRange = rangeKey;
+  document.querySelectorAll('[data-kpi="patients"]').forEach((item) => { item.textContent = data.patients; });
+  document.querySelectorAll('[data-kpi="beds"]').forEach((item) => { item.textContent = data.beds; });
+  document.querySelectorAll('[data-kpi="wait"]').forEach((item) => { item.textContent = data.wait; });
+  document.querySelectorAll('[data-kpi="satisfaction"]').forEach((item) => { item.textContent = data.satisfaction; });
+  document.querySelectorAll('[data-kpi-note="patients"]').forEach((item) => { item.textContent = data.notes.patients; });
+  document.querySelectorAll('[data-kpi-note="beds"]').forEach((item) => { item.textContent = data.notes.beds; });
+  document.querySelectorAll('[data-kpi-note="wait"]').forEach((item) => { item.textContent = data.notes.wait; });
+  document.querySelectorAll('[data-kpi-note="satisfaction"]').forEach((item) => { item.textContent = data.notes.satisfaction; });
+  renderDepartments(data.departments);
+  renderGeneralIndicators(rangeKey);
+  const qualityStats = renderQualityExplorer();
+  document.querySelectorAll("[data-quality-completion]").forEach((item) => { item.textContent = `${qualityStats.completion}%`; });
+  renderQuality(data.quality, qualityStats);
+  renderSatisfactionIndicators(rangeKey);
+
+  chips.forEach((chip) => {
+    chip.classList.toggle("active", chip.dataset.range === rangeKey);
+  });
+}
+
+chips.forEach((chip) => {
+  chip.addEventListener("click", () => setRange(chip.dataset.range));
+});
+
+function checkDashboardVersion() {
+  const focusedElement = document.activeElement;
+  const isEditing = focusedElement?.matches?.("input, select, textarea");
+  const recentlyEdited = Date.now() - lastEditAt < 10000;
+  if (isEditing || recentlyEdited) {
+    if (refreshStatus) refreshStatus.textContent = "Засвар дуусахыг хүлээж байна";
+    return;
+  }
+
+  const previousVersion = window.dashboardVersion?.version || null;
+  const script = document.createElement("script");
+  script.src = `${dashboardVersionUrl}?t=${Date.now()}`;
+  script.onload = () => {
+    const version = window.dashboardVersion;
+    script.remove();
+    if (!version?.version) return;
+    if (!currentDashboardVersion) {
+      currentDashboardVersion = previousVersion || version.version;
+      if (refreshStatus) refreshStatus.textContent = "Excel өөрчлөлт хүлээж байна";
+      return;
+    }
+    if (version.version && version.version !== currentDashboardVersion) {
+      if (refreshStatus) refreshStatus.textContent = "Excel өөрчлөгдсөн, шинэчилж байна";
+      window.location.reload();
+    } else if (refreshStatus) {
+      refreshStatus.textContent = "Excel өөрчлөлт хүлээж байна";
+    }
+  };
+  script.onerror = () => {
+    script.remove();
+    if (refreshStatus) refreshStatus.textContent = "Автомат шалгалт идэвхтэй";
+  };
+  document.head.appendChild(script);
+}
+
+applyStoredEdits();
+setRange("m1");
+checkDashboardVersion();
+setInterval(checkDashboardVersion, 5000);
+
+</script>
+  </body>
+</html>

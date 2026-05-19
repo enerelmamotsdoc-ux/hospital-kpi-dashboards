@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="mn">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hospital KPI Dashboard</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="hospital-header">
+        <div class="hospital-brand">
+          <img src="mamoc-logo.jpg" alt="Энэрэл МАМОЦ эмнэлгийн лого" />
+          <div>
+            <p class="eyebrow">2026 оны тусламж үйлчилгээний чанарын KPI</p>
+            <h1>Энэрэл МАМОЦ эмнэлэг</h1>
+          </div>
+        </div>
+        <div>
+          <span class="refresh-pill" data-refresh-status>Excel өөрчлөлт хүлээж байна</span>
+        </div>
+      </header>
+
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Desktop / 2026 он / Чанар: тусламж үйлчилгээний чанарын шалгуур</p>
+          <h2>Үйл явцын график хяналтын самбар</h2>
+        </div>
+        <div class="filters" aria-label="Dashboard filters">
+          <button class="chip active" data-range="m1">1 сар</button>
+          <button class="chip" data-range="m2">2 сар</button>
+          <button class="chip" data-range="m3">3 сар</button>
+          <button class="chip quarter-chip" data-range="q1">I улирал</button>
+          <button class="chip" data-range="m4">4 сар</button>
+          <button class="chip" data-range="m5">5 сар</button>
+          <button class="chip" data-range="m6">6 сар</button>
+          <button class="chip quarter-chip" data-range="q2">II улирал</button>
+          <button class="chip" data-range="m7">7 сар</button>
+          <button class="chip" data-range="m8">8 сар</button>
+          <button class="chip" data-range="m9">9 сар</button>
+          <button class="chip quarter-chip" data-range="q3">III улирал</button>
+          <button class="chip" data-range="m10">10 сар</button>
+          <button class="chip" data-range="m11">11 сар</button>
+          <button class="chip" data-range="m12">12 сар</button>
+          <button class="chip quarter-chip" data-range="q4">IV улирал</button>
+          <button class="chip quarter-chip" data-range="allq">Нийт улирал</button>
+        </div>
+      </header>
+
+      <section class="general-overview" aria-label="General quality indicators">
+        <article class="overview-panel patient-overview">
+          <div class="panel-head compact">
+            <div>
+              <h2>Ерөнхий үзүүлэлт</h2>
+              <p>Анх/давтан, эр/эм, амбулатори, хэвтэн, хот/хөдөө</p>
+            </div>
+          </div>
+          <div class="overview-grid" id="generalStats"></div>
+        </article>
+        <article class="overview-panel formula-overview">
+          <div class="panel-head compact">
+            <div>
+              <h2>ОФА ба орны ашиглалт</h2>
+              <p>Томьёотой үзүүлэлтүүд</p>
+            </div>
+          </div>
+          <div class="formula-grid" id="formulaStats"></div>
+        </article>
+      </section>
+
+      <section class="kpi-grid" aria-label="Key performance indicators">
+        <article class="kpi-card">
+          <span class="kpi-label">Нийт бүртгэл</span>
+          <strong data-kpi="patients">323</strong>
+          <small class="up" data-kpi-note="patients">1-4 сарын нийт</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Хэвтэн бүртгэл</span>
+          <strong data-kpi="beds">27</strong>
+          <small class="warn" data-kpi-note="beds">Хэвтэн нийт</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Амбулатори</span>
+          <strong data-kpi="wait">286</strong>
+          <small class="down" data-kpi-note="wait">Амбулаторийн үзлэг</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Ор хоног</span>
+          <strong data-kpi="satisfaction">175</strong>
+          <small class="up" data-kpi-note="satisfaction">Хэвтэн эмчилгээ</small>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel chart-panel">
+          <div class="panel-head">
+            <div>
+              <h2>2026 оны үйлчилгээний урсгал</h2>
+              <p>Хэвтэн, өдрийн эмчилгээ, амбулаторийн чанарын үзүүлэлт</p>
+            </div>
+            <span class="status-dot">Live</span>
+          </div>
+          <div class="line-chart" aria-label="Patient flow chart">
+            <svg viewBox="0 0 720 260" role="img">
+              <defs>
+                <linearGradient id="fill-blue" x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0%" stop-color="#2f80ed" stop-opacity="0.28" />
+                  <stop offset="100%" stop-color="#2f80ed" stop-opacity="0" />
+                </linearGradient>
+              </defs>
+              <g class="grid-lines">
+                <line x1="40" x2="700" y1="48" y2="48" />
+                <line x1="40" x2="700" y1="100" y2="100" />
+                <line x1="40" x2="700" y1="152" y2="152" />
+                <line x1="40" x2="700" y1="204" y2="204" />
+              </g>
+              <path class="area" d="M40 188 C100 156 124 160 170 134 C224 104 248 128 300 94 C354 62 392 88 440 78 C504 64 524 110 580 96 C628 84 656 54 700 42 L700 228 L40 228 Z" />
+              <path class="line admissions" d="M40 188 C100 156 124 160 170 134 C224 104 248 128 300 94 C354 62 392 88 440 78 C504 64 524 110 580 96 C628 84 656 54 700 42" />
+              <path class="line discharge" d="M40 202 C96 188 132 196 178 168 C230 138 260 150 308 128 C360 104 396 116 448 106 C502 98 536 130 586 122 C636 116 662 92 700 82" />
+            </svg>
+          </div>
+          <div class="legend">
+            <span><i class="blue"></i>Хүлээн авалт</span>
+            <span><i class="green"></i>Гарсан өвчтөн</span>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Эмнэлгийн хэсгүүд</h2>
+              <p>Хэвтэн, өдрийн эмчилгээ, амбулаторийн ачаалал</p>
+            </div>
+          </div>
+          <div class="department-list" id="departmentList"></div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>2026 оны чанарын шалгуур</h2>
+              <p>Desktop дээрх Excel хүснэгтээс нэгтгэсэн үзүүлэлт</p>
+            </div>
+          </div>
+          <div class="quality-grid">
+            <div class="gauge" style="--score: 86">
+              <span>86%</span>
+            </div>
+            <ul class="metric-list" id="qualityList"></ul>
+          </div>
+          <div class="satisfaction-quality" id="satisfactionQuality"></div>
+        </article>
+
+        <article class="panel quality-explorer">
+          <div class="criteria-graph-block">
+            <div class="panel-head compact">
+              <div>
+                <h3>Өвөрмөц шалгуур үзүүлэлт</h3>
+                <p>Хүснэгтэд тоо эсвэл хувь орсон утгуудыг сар сараар нь харуулна</p>
+              </div>
+            </div>
+            <div class="criteria-graph-list" id="criteriaGraphList"></div>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Яаралтай анхаарах</h2>
+              <p>Өндөр нөлөөтэй үйл ажиллагааны эрсдэл</p>
+            </div>
+          </div>
+          <div class="alerts">
+            <div class="alert high">
+              <strong>Өгөгдлийн хамрах хүрээ</strong>
+              <span>2026 оны 1-4 сарын бөглөгдсөн үзүүлэлтээр нэгтгэв</span>
+            </div>
+            <div class="alert medium">
+              <strong>Чанарын sheet-үүд</strong>
+              <span>Мэдрэл, Уламжлал, Дотор, Эмэгтэйчүүд, Лаборатори, Багажийн шинжилгээ болон дэмжих албад</span>
+            </div>
+            <div class="alert low">
+              <strong>4 сараас хойших тохиргоо</strong>
+              <span>Мэдрэл, Уламжлалын чанарын шалгуур 4 сараас эхлэн дүгнэлтэд орохгүй</span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <script src="quality-dataset.generated.js"></script>
+    <script src="satisfaction-dataset.generated.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>
